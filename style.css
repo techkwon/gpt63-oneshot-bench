@@ -1,0 +1,19 @@
+:root{--bg:#0b1033;--panel:#121a4a;--line:#2a3570;--ink:#eef0ff;--mute:#9aa3d6;--gold:#f2c14e;--coral:#ff7a5c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
+a{color:var(--gold)}main,.hero{max-width:1180px;margin:0 auto;padding:0 24px}
+.hero{padding-top:64px;padding-bottom:40px}.kicker{color:var(--mute);letter-spacing:.08em;margin:0}
+h1{font-size:clamp(56px,10vw,120px);line-height:1;margin:.15em 0 .2em;font-weight:900;letter-spacing:-.02em}h1 em{color:var(--gold);font-style:normal}
+.lede{max-width:760px;color:#cfd4f7;font-size:18px}.yt{display:inline-block;margin:8px 0 24px;padding:10px 18px;border:1px solid var(--gold);border-radius:999px;text-decoration:none;font-weight:700}
+.score{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-top:12px}.score h2{margin:0 0 14px;font-size:20px}.score h2 small{color:var(--mute);font-weight:400;font-size:13px;margin-left:8px}
+.bar{display:grid;grid-template-columns:170px 1fr 64px 90px;gap:14px;align-items:center;margin:10px 0}.bar .track{height:14px;background:#0a0f2e;border-radius:7px;overflow:hidden}.bar i{display:block;height:100%;background:#56609e}.bar.win i{background:var(--gold)}.bar b{font-size:20px}.bar.win b{color:var(--gold)}.bar small{color:var(--mute)}
+.intro{display:grid;grid-template-columns:1fr 1.3fr;gap:28px;align-items:center;margin:48px 0;padding:24px;border:1px solid var(--line);border-radius:14px}
+video{width:100%;aspect-ratio:16/10;background:#000;border-radius:10px;display:block}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}.toc a{padding:6px 14px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--ink);font-size:14px}
+.task{border-top:1px solid var(--line);padding:36px 0}.task header{display:flex;gap:14px;align-items:baseline}.task .en{color:var(--mute);font-size:13px;letter-spacing:.1em;text-transform:uppercase}.task h3{margin:0 0 16px;font-size:28px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.entry{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}.entry.win{border-color:var(--gold)}
+figcaption{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:10px 4px 2px}figcaption .pt{color:var(--gold);font-weight:700}figcaption a{margin-left:auto;font-size:14px}
+details{margin-top:14px;background:#0e1540;border:1px solid var(--line);border-radius:10px;padding:10px 16px}summary{cursor:pointer;font-weight:700}
+.ballots{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:10px}.ballot h4{margin:6px 0;color:var(--mute);font-size:14px}.ballot ol{margin:0;padding-left:20px}.ballot li{margin:6px 0}.ballot li span{display:block;color:#c3c9ee;font-size:14px}
+pre{white-space:pre-wrap;font:13px/1.6 ui-monospace,Menlo,monospace;color:#c3c9ee;margin:10px 0 0}
+.notes{border-top:1px solid var(--line);padding:36px 0 60px}.notes li{margin:8px 0;color:#cfd4f7}footer{text-align:center;color:var(--mute);padding:30px;border-top:1px solid var(--line)}
+@media(max-width:860px){.grid,.intro,.ballots{grid-template-columns:1fr}.bar{grid-template-columns:120px 1fr 54px}.bar small{display:none}}

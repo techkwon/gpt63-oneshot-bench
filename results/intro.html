@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GPT-6.3 Astra · 달에서 시작한 수업</title>
+<style>
+*{margin:0}html,body{height:100%;background:#080e32;overflow:hidden}
+body{display:grid;place-items:center;cursor:none}
+canvas{display:block;width:min(100vw,177.777778vh);height:auto;aspect-ratio:16/9}
+</style>
+</head>
+<body>
+<canvas width="1920" height="1080" role="img" aria-label="GPT-6.3 Astra가 달의 모양에 관한 아이의 질문을 손전등과 공으로 탐구하는 수업으로 소개합니다."></canvas>
+<script>
+'use strict';
+(()=>{
+const screen=document.querySelector('canvas'), ctx=screen.getContext('2d',{alpha:false});
+let c=ctx;
+const W=1920,H=1080,pi=Math.PI,tau=2*pi,{sin,cos,sqrt,abs}=Math;
+const paper='#fff4d9',lemon='#ffda68',ink='#101843',blue='#254fe2',red='#fa522b';
+const sans='"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif';
+const clamp=x=>Math.max(0,Math.min(1,x)),mix=(a,b,p)=>a+(b-a)*p;
+function ease(t,a,b){const x=clamp((t-a)/(b-a));return x*x*(3-2*x)}
+function out(t,a,b){return 1-(1-clamp((t-a)/(b-a)))**4}
+function group(x=0,y=0,r=0,k=1,alpha=1){
+ c.save(); c.translate(x,y); c.rotate(r); c.scale(k,k); c.globalAlpha*=clamp(alpha);
+}
+function end(){c.restore()}
+function rect(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
+function ellipse(x,y,w,h,col,angle=0){
+ c.beginPath();c.ellipse(x,y,w,h,angle,0,tau);c.fillStyle=col;c.fill();
+}
+const dot=(x,y,r,col)=>ellipse(x,y,r,r,col);
+function line(points,col,width=2){
+ c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
+ c.strokeStyle=col;c.lineWidth=width;c.stroke();
+}
+function shape(points,col){
+ c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();
+ c.fillStyle=col;c.fill();
+}
+function curve(d,col,width=0){
+ const p=new Path2D(d);
+ if(width){c.lineWidth=width;c.strokeStyle=col;c.stroke(p)}
+ else{c.fillStyle=col;c.fill(p)}
+}
+function palette(g,stops){stops.forEach(([n,v])=>g.addColorStop(n,v));return g}
+const grad=(x,y,x2,y2,...stops)=>palette(c.createLinearGradient(x,y,x2,y2),stops);
+function glow(x,y,r,color){dot(x,y,r,palette(c.createRadialGradient(x,y,0,x,y,r),[[0,color],[1,color.slice(0,7)+'00']]))}
+function layer(w,h,draw){
+ const el=document.createElement('canvas');el.width=w;el.height=h;
+ const old=c;c=el.getContext('2d');draw();c=old;return el;
+}
+let seed=876;
+function rand(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
+const grain=layer(W,H,()=>{
+ const img=c.createImageData(W,H);
+ for(let i=0;i<img.data.length;i+=4){
+  let v=rand();img.data[i]=img.data[i+1]=img.data[i+2]=v>.5?255:0;img.data[i+3]=Math.floor(abs(v-.5)*31);
+ }
+ c.putImageData(img,0,0);
+});
+function text(str,x,y,size,color,weight=800,tracking=-.055,align='left',family=sans){
+ c.font=weight+' '+size+'px '+family;c.textAlign=align;c.textBaseline='alphabetic';
+ c.letterSpacing=(tracking*size)+'px';c.fillStyle=color;c.fillText(str,x,y);
+}
+function rise(str,x,y,size,color,t,delay,weight=800,align='left'){
+ let u=out(t,delay,delay+.83);if(u<=0)return;
+ group(x,y,0,1,u);c.beginPath();c.rect(-2000,-size*1.14,4000,size*1.39);c.clip();
+ text(str,0,(1-u)*size*1.24,size,color,weight,-.052,align);end();
+}
+function spark(x,y,r,col,angle=0){
+ group(x,y,angle,r);curve('M0 -1 Q.08 -.09 .79 0 Q.08 .09 0 1 Q-.08 .09 -.79 0 Q-.08 -.09 0 -1',col);end();
+}
+const stars=Array.from({length:236},()=>[W*rand(),H*rand(),.6+rand()**3*2.4,rand()*tau]);
+function skyStars(t,limit=H){
+ for(const [x,y,r,k] of stars){
+  if(y>limit)continue;
+  const v=.7+.28*sin(k+t*(1+r*.36));
+  c.globalAlpha=v*(y>limit-100?(limit-y)/100:1);
+  if(r>2.69)spark(x,y,r*3.9,k<2?lemon:paper,k*.05);
+  else dot(x,y,r,k<2?'#9fcfff':paper);
+ }
+ c.globalAlpha=1;
+}
+function comet(t,x,y,len,ang){
+ let p=clamp(t/1.56);if(p===0||p===1)return;
+ group(x,y,ang,1,sin(p*pi)**.6);c.translate(p*len,0);
+ shape([[0,-3],[-len*.49,0],[0,3]],grad(-len*.49,0,0,0,[0,'#fff9c900'],[1,paper]));
+ spark(0,0,18,paper,-ang);end();
+}
+// A circular limb and a projected semicircle form the lunar terminator.
+const lunarSurface=layer(600,600,()=>{
+ dot(300,300,300,grad(64,45,465,559,[0,'#fffce1'],[.53,'#ffe69a'],[1,'#ffb956']));
+ for(let i=0;i<128;i++){
+  let a=rand()*tau,l=sqrt(rand())*288,r=(1.2+rand()**4*35)*(1-l/620);
+  let x=300+cos(a)*l,y=300+sin(a)*l;
+  ellipse(x,y+2,r,r*.78,'#fffcef47',a);ellipse(x,y,r,r*.78,'#e8852a26',a);
+ }
+ for(let i=0;i<3200;i++){
+  let a=rand()*tau,l=sqrt(rand())*297;
+  dot(300+cos(a)*l,300+sin(a)*l,rand()*1.45,'#b15a2438');
+ }
+});
+function moon(x,y,r,phase,texture=true){
+ group(x,y,0,r/300);
+ dot(0,0,300,grad(-220,-240,190,220,[0,'#435fc2'],[.7,'#172870'],[1,'#111b55']));
+ if(phase<0)c.scale(-1,1);
+ const k=1-2*abs(phase);
+ c.beginPath();c.arc(0,0,300,-pi/2,pi/2);
+ c.ellipse(0,0,abs(k)*300,300,0,pi/2,k>=0?-pi/2:pi*1.5,k>=0);
+ c.closePath();c.clip();
+ if(texture)c.drawImage(lunarSurface,-300,-300);
+ else rect(-300,-300,600,600,grad(-270,140,270,-200,[0,'#f2aa44'],[.65,'#ffedb1'],[1,'#fffde9']));
+ end();
+}
+const dusk=layer(W,H,()=>{
+ rect(0,0,W,H,grad(0,0,0,H,[0,'#080f3e'],[.43,'#182f92'],[.7,'#405ee2'],[.85,'#dd8297'],[1,'#ffbb69']));
+ glow(1500,606,900,'#607eff66');
+});
+function cloud(x,y,k,col){
+ group(x,y,0,k);
+ curve('M-425 0 Q-396 -10 -252 -13 Q-220 -53 -145 -37 Q-107 -98 -22 -65 Q10 -154 119 -134 Q180 -126 205 -74 Q290 -91 334 -32 Q396 -44 470 -6 L510 0Z',col);
+ ellipse(-140,17,194,3,col);ellipse(210,25,73,2,col);end();
+}
+const hills=layer(2140,1080,()=>{
+ curve('M0 759 Q150 769 285 851 Q441 808 560 890 Q758 852 948 909 Q1263 765 1494 829 Q1790 748 2140 708 V1080 H0Z','#4957ad');
+ curve('M0 837 Q242 816 485 974 Q654 901 928 947 Q1201 856 1329 916 Q1580 792 1764 862 Q1958 770 2140 794 V1080 H0Z','#2b3d91');
+ for(let i=0;i<180;i++){
+  let x=rand()*2140,y=965+54*cos(x*.005)+rand()*75;
+  rect(x,y,27+rand()*49,200,'#1d2c6a');rect(x+6,y+14,6,5,rand()>.42?lemon:'#6e92e6');
+ }
+});
+function pine(x,y,h,col){
+ group(x,y,0,h/100);rect(-1.7,-59,3.4,59,col);
+ for(let j=0;j<6;j++){let u=j*10;shape([[-7-j*2.35,u-71],[0,u-100-j*2],[8+j*2.35,u-71]],col)}
+ end();
+}
+const school=layer(2180,1120,()=>{
+ const navy='#0b143f',wall='#15266a';
+ // Roof, brickwork and banks of classroom windows.
+ rect(985,888,1200,260,navy);rect(1030,900,1130,220,wall);
+ for(let i=0;i<14;i++){
+  let x=1048+82*i;
+  rect(x,927,58,76,navy);rect(x,932,53,64,i%4===0?'#4358a6':i%3?'#ffb252':'#ffe99b');
+  rect(x+24,932,5,65,navy);rect(x,945,54,5,navy);
+  rect(x,1059,53,61,i%3?'#314a9e':'#ffc166');rect(x+24,1059,5,61,navy);
+ }
+ rect(1000,882,1180,6,'#fb996e');rect(988,1018,1192,13,navy);
+ for(let j=0;j<21;j++)rect(1020+j*56,852,4,32,navy);
+ rect(1015,850,1170,4,navy);
+ group(1403,782);rect(-152,0,304,359,navy);rect(-132,12,257,347,'#1c3076');
+ // Observatory slit and projecting telescope.
+ dot(0,0,142,navy);
+ c.beginPath();c.arc(0,0,140,pi,tau);c.clip();
+ rect(-150,-150,300,150,grad(-140,0,140,0,[0,'#ffc677'],[.13,'#e26251'],[.54,'#733c78'],[1,'#243880']));
+ for(let j=0;j<4;j++){c.beginPath();c.ellipse(0,0,34+j*30,142,0,pi,tau);c.strokeStyle='#17225677';c.lineWidth=3;c.stroke()}
+ shape([[24,-149],[74,-148],[127,0],[57,0]],navy);end();
+ group(1467,703,-.88);rect(-7,-23,128,46,navy);rect(28,-19,76,33,'#df553c');rect(28,-19,76,7,'#ffc76c');rect(28,2,76,12,'#953559');rect(91,-27,20,54,navy);rect(91,-27,7,54,'#fff3cd');end();
+ rect(1243,777,320,24,navy);rect(1251,777,303,5,'#feb36d');
+ dot(1403,881,66,navy);dot(1403,881,55,'#ffdc86');
+ for(let i=0;i<12;i++){group(1403,881,i*pi/6);rect(-1.6,-49,3.2,7,navy);end()}
+ line([[1379,868],[1403,881],[1421,850]],navy,6);dot(1403,881,5,navy);
+ for(let i=0;i<4;i++)rect(1307+i*54,986,29,145,navy);
+ rect(1704,754,7,131,navy);curve('M1710 755 C1747 734 1775 779 1820 749 L1812 802 C1770 827 1740 779 1710 806Z','#fd6037');
+ for(let i=0;i<120;i++){
+  let x=rand()*2180,y=1090+65*sin(.005*x);
+  if(x<1060||x>1700)pine(x,y+60,78+rand()*142,navy);
+ }
+ for(let x=0;x<2180;x+=41)dot(x,1119+31*sin(.009*x),49+rand()*28,'#080f32');
+ for(let [x,h] of [[95,518],[245,364],[320,449],[1958,455],[2057,599]])pine(x,1130,h,'#080f32');
+});
+function opening(t){
+ let u=ease(t,0,5.3),zoom=ease(t,4.68,5.58);
+ c.drawImage(dusk,0,0);skyStars(t,805);
+ comet(t-.21,1125,20,-790,-.34);comet(t-2.7,2020,52,-655,-.43);
+ cloud(1750-48*u,624,.84,'#7381e8a6');cloud(93+52*u,730,.64,'#9d91e6ad');
+ const x=1449-43*u,y=377-48*u,r=216+14*u;
+ glow(x,y,r*1.75,'#ffd97c55');
+ moon(x,y,r,.94-.64*ease(t,.85,4.52)+.70*zoom);
+ spark(x+180,y-162,24+7*sin(3*t),paper);spark(x-218,y+112,15,lemon);
+ cloud(2010-129*u,534,.72,'#b3b5fead');cloud(1060-102*u,744,.62,'#ecafc387');
+ c.drawImage(hills,-91+26*u,0);c.drawImage(school,-130+60*u,24-35*u);
+ group(0,-32*zoom,0,1,1-ease(t,4.55,5.12));
+ rise('선생님,',177,293,69,lemon,t,-.35);
+ rise('달은 왜 매일',167,466,145,paper,t,.14);
+ rise('모양이 달라져요?',165,631,145,paper,t,.62);
+ const f=out(t,1.35,2.16);
+ group(171,672,-.017,f);curve('M0 0 Q182 -20 382 -1 Q175 -8 4 7Z',lemon);end();
+ for(let j=0;j<3;j++){group(150,233,-.9+j*.57,out(t,.01+j*.1,.5+j*.1));shape([[-17,0],[-47,-6],[-47,4]],lemon);end()}
+ end();
+ if(zoom)dot(x,y,r*zoom+2240*zoom**3,paper);
+}
+// Folded eight-point star. Project the creases and tips separately as it turns.
+function folded(x,y,R,theta,turn,night){
+ const colors=night?['#fff9e2','#ffb735','#ffdf74','#ff693c','#fff1ad','#ff9440','#ffef9b','#ff673b']:
+ ['#3765ff','#142b9c','#1944ec','#101e75','#5279ff','#1636c5','#2456fe','#101e75'];
+ group(x,y,theta,R);
+ let v=[];
+ for(let i=0;i<16;i++){
+  let a=i*pi/8,rad=i%2?.255:i%4?.65:1;
+  let ax=rad*cos(a),ay=rad*sin(a),az=i%2?-.058:.01;
+  let z=az*cos(turn)-ax*sin(turn),s=1/(1-z*.29);
+  v.push([(ax*cos(turn)+az*sin(turn))*s,ay*s]);
+ }
+ const center=[.31*sin(turn),-.035];
+ for(let i=0;i<16;i++){
+  const pts=[center,v[i],v[(i+1)%16]];
+  shape(pts,colors[i%8]);line([...pts,center],colors[i%8],.001);
+ }
+ end();
+}
+function orbit(x,y,a,b,ang,start,finish,color,width=2){
+ c.strokeStyle=color;c.lineWidth=width;c.beginPath();c.ellipse(x,y,a,b,ang,start,finish);c.stroke();
+}
+function sigil(x,y,r,t,night,entrance){
+ if(entrance<=0)return;
+ group(x,y,0,r/330*entrance);
+ let tilt=-.46+.055*sin(t*.88),roll=-.12+.095*sin(t*1.1)-1.32*(1-entrance);
+ const hair=night?'#9fb6ff95':'#2343a388',accent=night?lemon:red;
+ for(let i=0;i<2;i++) orbit(0,0,380+i*47,357+i*50,0,0,tau,night?'#b8d8ff33':'#2946c328',1.6);
+ for(let i=0;i<60;i++){
+  group(0,0,i*tau/60+.028*t);rect(-1,405,2,i%5===0?15:5,hair);end();
+ }
+ group(0,0,tilt);
+ orbit(0,0,480,126,0,pi,tau,hair,2.4);
+ let a=t*.83+.12;
+ function bead(){
+  let bx=480*cos(a),by=126*sin(a);
+  dot(bx,by,29,accent);dot(bx-7,by-9,10,'#fff8d480');
+ }
+ if(sin(a)<0)bead();
+ end();
+ group(0,0,roll+.22,1,.1);
+ folded(0,0,329,0,.15,night);end();
+ folded(0,0,348,roll,.5*sin(t*.95)+.93*(1-entrance),night);
+ group(0,0,tilt);
+ orbit(0,0,480,126,0,0,pi,night?'#fffae5':red,3.8);
+ if(sin(a)>=0)bead();
+ end();
+ for(let i=0;i<5;i++){
+  let b=i*tau/5+.12*t,d=300+(i%2)*69;
+  spark(d*cos(b),d*sin(b),16+7*sin(t*2+i),i%2?accent:night?paper:blue,b*.2);
+ }
+ end();
+}
+function wordmark(x,y,t,night){
+ const color=night?paper:ink, accent=night?lemon:blue;
+ group(x,y);
+ let p=out(t,.08,1),q=out(t,.37,1.36);
+ group(0,94*(1-p),0,1,p);
+ text('GPT-6.3',0,0,192,color,800,-.073,'left','"Helvetica Neue",Arial,sans-serif');end();
+ group(-8+78*(1-q),232+36*(1-q),0,1,q);
+ text('Astra',0,0,300,accent,'italic 700',-.072,'left','Georgia,"Times New Roman",serif');
+ const w=c.measureText('Astra').width;
+ spark(w+71,-84,44*q,night?'#ff7240':red,.12+.14*sin(1.6*t));end();
+ end();
+}
+function intro(t){
+ rect(0,0,W,H,paper);
+ glow(1530,481,907,'#ffc77652');
+ const leave=ease(t,5.02,5.99);
+ group(-140*leave,0,0,1,1-leave);
+ rise('선생님, 반갑습니다.',159,241,56,ink,t,.03,700);
+ wordmark(148,484,t-.19,false);
+ rise('제가 이 질문을 실험으로 바꿔 볼게요.',159,877,48,ink,t,1.75,700);
+ end();
+ sigil(1412+64*leave,528+13*sin(t*1.5),309,t,false,out(t,-.13,1.34));
+ if(t>5.06){
+  const s=ease(t,5.06,6.15);
+  group(2025-2710*s,0,-.18);
+  rect(0,-100,2740,1680,red);rect(50,-100,2740,1680,lemon);rect(121,-100,2740,1680,ink);end();
+ }
+}
+const lab=layer(W,H,()=>{
+ rect(0,0,W,H,grad(0,0,W,H,[0,ink],[.48,'#192e8e'],[1,'#081137']));
+ glow(1370,510,720,'#265fff88');
+ for(let i=0;i<49;i++)for(let j=0;j<28;j++)dot(i*40,j*40,1.27,'#8eafff5e');
+});
+function torch(t){
+ group(556,543,.38*(1-out(t,.05,1.33)),.9);
+ const metal=grad(0,-120,0,120,[0,'#ffb069'],[.36,'#ff6533'],[.65,'#f94526'],[1,'#a7202d']);
+ rect(-432,-65,338,130,metal);ellipse(-430,0,23,65,'#c63423');
+ rect(-425,-62,321,20,'#ff9a55');rect(-425,37,321,22,'#cd2a2b');
+ for(let x=-407;x<-319;x+=14)rect(x,-64,6,128,'#98283b');
+ rect(-276,-82,91,19,ink);rect(-274+28*ease(t,1.27,1.44),-90,58,19,lemon);
+ shape([[-146,-66],[-55,-122],[-5,-122],[-5,122],[-55,122],[-146,66]],metal);
+ rect(-56,-124,61,248,ink);rect(-42,-124,12,248,lemon);
+ ellipse(4,0,38,124,'#ff9f55');ellipse(6,0,31,112,'#ffedb5');ellipse(7,0,20,89,'#fffde5');
+ end();
+}
+function light(t,bx,by,r){
+ let k=out(t,1.35,1.96)*(1-ease(t,5.43,6.08));if(!k)return;
+ group(561,543,0,1,k);
+ // Keep the cone of light outside the ball's shadow.
+ c.beginPath();c.rect(-240,-600,1800,1200);
+ c.moveTo(bx,by-r);c.lineTo(1510,by-r*1.44);c.lineTo(1510,by+r*1.44);c.lineTo(bx,by+r);c.closePath();
+ c.clip('evenodd');
+ const beam=grad(0,0,1410,0,[0,'#fffbdbe6'],[.48,'#ffe697a6'],[1,'#ffdd8100']);
+ shape([[0,-98],[1450,-347],[1450,347],[0,98]],beam);
+ for(let j=-2;j<=2;j++)line([[0,j*45],[1400,j*163]],grad(0,0,1390,0,[0,'#fffedd99'],[1,'#fff6a100']),2);
+ for(const [x,y,r,a] of stars){
+  const bx=(x+30*t)%1170,by=(y-540)*.45;
+  if(abs(by)<89+bx*.153)dot(bx,by+5*sin(a+t),r,'#fffbd799');
+ }
+ glow(16,0,191,'#fffedec9');end();
+}
+function experiment(t){
+ const arrive=ease(t,0,.6),leave=ease(t,5.28,6.21);
+ c.globalAlpha=arrive;c.drawImage(lab,0,0);c.globalAlpha=1;
+ group(0,-64*leave,0,1,1-leave);
+ c.font='800 110px '+sans;c.letterSpacing='-5.72px';
+ const split=960+(c.measureText('손전등은 태양,').width-c.measureText('공은 달.').width)/2;
+ rise('손전등은 태양,',split-17,222,110,paper,t,.08,800,'right');
+ rise('공은 달.',split+17,222,110,lemon,t,.49);
+ end();
+ const x=mix(545,468,leave),y=540+535*(1-out(t,.49,1.82)),r=mix(192,95,leave);
+ group(W,0);c.scale(-1,1);
+ group(-646*(1-out(t,.02,1.25)+leave),0);torch(t);end();
+ light(t,W-x-561,y-543,r);end();
+ group(0,59*leave,0,1,1-leave);
+ rise('손전등을 고정하고 공을 눈높이로 들어요.',960,933,60,paper,t,1.68,700,'center');
+ end();
+
+ group(x,y,0,1,1-leave);
+ rect(-11,101,22,188,grad(-11,0,11,0,[0,'#ffe9a4'],[.42,'#ffa75b'],[1,'#ac3639']));
+ end();
+ moon(x,y,r,.035+.465*ease(t,1.35,1.92),false);
+}
+function phases(t){
+ c.drawImage(lab,0,0);skyStars(t+6);
+ const exit=ease(t,5.55,6.66);
+ group(0,-120*exit,0,1,1-exit);
+ rise('공을 들고 천천히 한 바퀴 돌아 보세요.',960,246,77,paper,t,.02,700,'center');
+ end();
+ const travel=ease(t,.87,5.44);
+ group(0,0,0,1,1-exit);
+ const w=out(t,.15,1.81);
+ c.setLineDash([3,13]);line([[960-862*w,540],[960+862*w,540]],'#a6cbffae',3);c.setLineDash([]);
+ end();
+ for(let i=0;i<7;i++){
+  let u=i===1?1:out(t,.12+.14*abs(i-1),.99+.14*abs(i-1));
+  if(u===0)continue;
+  let x=mix(222+i*246,960,exit),y=540;
+  let f=[.146,.5,.854,1,-.854,-.5,-.146][i];
+  let focus=ease(t,.42,1.14)*Math.exp(-((i-6*travel)**2)*1.45);
+  let r=(95+14*focus)*u;
+  group(x,y,0,1,i===3?1:1-exit);
+  glow(0,0,r*1.7,'#96c8ff3b');
+  moon(0,0,r,f,false);
+  orbit(0,0,r+1,r+1,0,0,tau,'#9ab4ff73',1.6);
+  end();
+ }
+ const x=222+travel*1476;
+ group(0,0,0,1,ease(t,.52,1.2)*(1-exit));
+ spark(x,706,20,lemon);
+ end();
+ group(0,60*exit,0,1,1-exit);
+ rise('밝게 보이는 부분이 어떻게 달라지나요?',960,887,79,lemon,t,2.08,800,'center');
+ end();
+ if(exit>0){
+  dot(960,540,exit**3*1440,paper);
+  dot(960,540,exit**4*1160,ink);
+ }
+}
+function book(t){
+ const u=out(t,-.1,1.53);
+ group(1414,913+221*(1-u),0,.93);
+ for(const side of [-1,1]){
+  group();c.scale(side,1);
+  curve('M-4 4 Q180 -85 462 -24 L435 -62 Q171 -118 -4 -10Z','#ff5839');
+  for(let j=0;j<12;j++){
+   const a=j/11,v=ease(t,.01+a*.28,1.22+a*.54);
+   let w=(437-a*91)*v,h=-45-a*110-365*(1-v);
+   const q=-94-230*a-112*(1-v);
+   c.beginPath();c.moveTo(0,-5);c.quadraticCurveTo(w*.42,q,w,h);
+   c.lineTo(w+6,h+9);c.quadraticCurveTo(w*.49,q+21,0,1);
+   c.fillStyle=j%2?paper:'#ffbd50';c.fill();
+  }
+  end();
+ }
+ curve('M-32 -4 Q0 28 32 -4Z',red);
+ end();
+}
+function finale(t){
+ const u=ease(t,0,.81);
+ rect(0,0,W,H,ink);
+ group(0,0,0,1,u);
+ c.drawImage(dusk,0,0);glow(1250,640,760,'#314eff55');end();
+ skyStars(t+10,881);
+ comet(t-.27,1780,60,-847,-.39);
+ comet(t-1.72,908,74,-517,-.44);
+ c.drawImage(hills,-60+10*t,181-59*u);
+ const p=out(t,.12,1.8);
+ group(0,0,0,1,p);
+ for(let i=0;i<21;i++){
+  let z=i/20,dx=cos(z*2.3+.42),dy=sin(z*2.3+.42);
+  let l=155+((i*89)%385)*p;
+  line([[1414+dx*59,877-dy*39],[1414+dx*l,877-dy*l]],grad(1414,877,1414+dx*l,877-dy*l,[0,'#fffada91'],[1,'#fffada00']),1.9);
+ }
+ end();
+ book(t);
+ sigil(1414,434+392*(1-p)-13*sin(t*1.5),259,t+1.6,true,p);
+ wordmark(144,424,t-.31,true);
+ rise('선생님의 다음 질문은',157,799,68,paper,t,1.43,700);
+ rise('무엇인가요?',157,886,68,paper,t,1.76,700);
+}
+function draw(t){
+ c.save();
+ if(t<5.58)opening(t);
+ else if(t<11.73)intro(t-5.58);
+ else if(t<17.94){rect(0,0,W,H,ink);experiment(t-11.73)}
+ else if(t<24.6)phases(t-17.94);
+ else finale(t-24.6);
+ c.restore();c.drawImage(grain,0,0);
+}
+let start;
+function play(now){
+ start??=now;
+ const t=Math.min(30,(now-start)/1000);
+ draw(t);
+ if(t<30)requestAnimationFrame(play);
+ else screen.dataset.ended='true';
+}
+draw(0);requestAnimationFrame(play);
+})();
+</script>
+</body>
+</html>
